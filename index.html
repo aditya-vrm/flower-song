@@ -7,157 +7,70 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Inter:wght@300;400;500&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="src/styles/main.css" />
 </head>
 <body>
-  <!-- Fixed Full-Viewport 12-Chapter World Canvas -->
   <canvas id="valley-canvas" aria-hidden="true"></canvas>
-
-  <!-- Subtle Adaptive Atmospheric Vignette -->
   <div class="vignette-overlay" aria-hidden="true"></div>
 
-  <!-- Real-Time GPU WebGL Liquid Cursor Canvas + Velocity Droplet -->
-  <canvas id="liquid-cursor-canvas" aria-hidden="true"></canvas>
+  <!-- Liquid Gooey Cursor Layer -->
+  <svg id="liquid-cursor-svg" aria-hidden="true">
+    <defs>
+      <filter id="liquid-goo">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur" />
+        <feColorMatrix
+          in="blur"
+          mode="matrix"
+          values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
+          result="goo"
+        />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
+    </defs>
+    <g id="liquid-cursor-group" filter="url(#liquid-goo)"></g>
+  </svg>
   <div class="cursor-droplet" id="cursor-droplet" aria-hidden="true"></div>
 
-  <!-- Minimal Persistent Top HUD -->
+  <!-- Persistent Minimal HUD -->
   <header class="hud-top">
-    <div class="zone-indicator" id="zone-indicator">
+    <div class="zone-indicator">
       <span class="zone-numeral" id="zone-numeral">01</span>
       <span class="zone-divider" aria-hidden="true"></span>
       <span class="zone-name" id="zone-name">Midnight Awakening</span>
     </div>
 
-    <button
-      type="button"
-      class="playback-status"
-      id="status-toggle"
-      aria-label="Toggle playback (Space)"
-      title="Press SPACE to play / pause"
-    >
-      <span class="status-dot" id="status-dot" aria-hidden="true"></span>
-      <span class="status-waveform" id="status-waveform" aria-hidden="true">
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
+    <button type="button" class="playback-status" id="status-toggle" aria-label="Toggle playback">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span class="status-waveform" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
       </span>
-      <span class="status-label" id="status-label">Paused</span>
+      <span id="status-label">Paused</span>
     </button>
   </header>
 
-  <!-- 12-Chapter Vertical Scenic Progress Rail -->
   <nav class="chapter-rail" id="chapter-rail" aria-label="Scenic Chapters"></nav>
 
-  <!-- Fixed Centered Synchronized Lyrics Overlay -->
-  <div class="lyrics-stage" id="lyrics-stage" aria-live="polite" aria-atomic="true">
+  <div class="lyrics-stage" aria-live="polite" aria-atomic="true">
     <p class="lyric-line" id="lyric-line"></p>
   </div>
 
-  <!-- Continuous 12-Chapter Vertical Scenic Journey (1200vh) -->
+  <!-- 12-Chapter Vertical Journey (chapters 02-11 injected dynamically from src/data/chapters.js) -->
   <main class="journey" id="journey">
-    <!-- 01: Midnight Awakening (Hero Overlay) -->
-    <section class="scenic-zone zone-hero" data-zone="0" aria-label="Midnight Awakening">
+    <section class="scenic-zone" aria-label="Midnight Awakening">
       <div class="hero-content" id="hero-content">
         <p class="hero-eyebrow">Night to Day &middot; Ravyn Lenae &middot; Love Me Not</p>
         <h1 class="hero-title">Valley of Flowers</h1>
         <p class="hero-subtitle">From midnight blooms through sunlit mountains and silver waterfalls</p>
-        <button
-          type="button"
-          class="space-cue"
-          id="hero-play-btn"
-          aria-label="Play or pause experience"
-        >
-          <span class="cue-text">Press <kbd class="keycap">SPACE</kbd> to play / pause</span>
+        <button type="button" class="space-cue" id="hero-play-btn">
+          Press <kbd class="keycap">SPACE</kbd> to play / pause
         </button>
       </div>
     </section>
 
-    <!-- 02: The Astral Meadow -->
-    <section class="scenic-zone" data-zone="1" aria-label="The Astral Meadow">
-      <div class="chapter-marker">
-        <span class="chapter-tag">02 &middot; The Astral Meadow</span>
-        <p class="chapter-whisper">Fireflies gather in deep starlit indigo</p>
-      </div>
-    </section>
-
-    <!-- 03: Pre-Dawn Mist -->
-    <section class="scenic-zone" data-zone="2" aria-label="Pre-Dawn Mist">
-      <div class="chapter-marker">
-        <span class="chapter-tag">03 &middot; Pre-Dawn Mist</span>
-        <p class="chapter-whisper">A violet hush settles across the valley floor</p>
-      </div>
-    </section>
-
-    <!-- 04: Rose Dawn -->
-    <section class="scenic-zone" data-zone="3" aria-label="Rose Dawn">
-      <div class="chapter-marker">
-        <span class="chapter-tag">04 &middot; Rose Dawn</span>
-        <p class="chapter-whisper">First warm light touches the sleeping petals</p>
-      </div>
-    </section>
-
-    <!-- 05: Golden Sunrise -->
-    <section class="scenic-zone" data-zone="4" aria-label="Golden Sunrise">
-      <div class="chapter-marker">
-        <span class="chapter-tag">05 &middot; Golden Sunrise</span>
-        <p class="chapter-whisper">Sunbeams break over distant rolling ridges</p>
-      </div>
-    </section>
-
-    <!-- 06: Morning Breeze -->
-    <section class="scenic-zone" data-zone="5" aria-label="Morning Breeze">
-      <div class="chapter-marker">
-        <span class="chapter-tag">06 &middot; Morning Breeze</span>
-        <p class="chapter-whisper">Soft clouds drift across crisp azure air</p>
-      </div>
-    </section>
-
-    <!-- 07: Sunlit Day Meadow -->
-    <section class="scenic-zone" data-zone="6" aria-label="Sunlit Day Meadow">
-      <div class="chapter-marker">
-        <span class="chapter-tag">07 &middot; Sunlit Day Meadow</span>
-        <p class="chapter-whisper">Wildflowers open wide to radiant afternoon sky</p>
-      </div>
-    </section>
-
-    <!-- 08: Alpine Mountains -->
-    <section class="scenic-zone" data-zone="7" aria-label="Alpine Mountains">
-      <div class="chapter-marker">
-        <span class="chapter-tag">08 &middot; Alpine Mountains</span>
-        <p class="chapter-whisper">Snow-dusted peaks climb above the pine ridges</p>
-      </div>
-    </section>
-
-    <!-- 09: The Great Waterfall -->
-    <section class="scenic-zone" data-zone="8" aria-label="The Great Waterfall">
-      <div class="chapter-marker">
-        <span class="chapter-tag">09 &middot; The Great Waterfall</span>
-        <p class="chapter-whisper">Silver cascades plunge into sunlit mist</p>
-      </div>
-    </section>
-
-    <!-- 10: Blossom Wind Valley -->
-    <section class="scenic-zone" data-zone="9" aria-label="Blossom Wind Valley">
-      <div class="chapter-marker">
-        <span class="chapter-tag">10 &middot; Blossom Wind Valley</span>
-        <p class="chapter-whisper">Loose petals drift across warm canyon haze</p>
-      </div>
-    </section>
-
-    <!-- 11: Crimson Sunset -->
-    <section class="scenic-zone" data-zone="10" aria-label="Crimson Sunset">
-      <div class="chapter-marker">
-        <span class="chapter-tag">11 &middot; Crimson Sunset</span>
-        <p class="chapter-whisper">Amber dusk paints the hills before nightfall</p>
-      </div>
-    </section>
-
-    <!-- 12: Starlit Finale Horizon -->
-    <section class="scenic-zone zone-finale" data-zone="11" aria-label="Starlit Finale Horizon">
+    <section class="scenic-zone zone-finale" id="finale-zone" aria-label="Starlit Finale Horizon">
       <div class="finale-content" id="finale-content">
         <p class="finale-eyebrow">12 &middot; Starlit Finale Horizon</p>
         <p class="finale-poem">
@@ -165,40 +78,27 @@
           every bloom returns beneath the stars.
         </p>
         <button type="button" class="replay-btn" id="replay-btn">
-          <span class="replay-icon" aria-hidden="true">&#8634;</span>
-          <span>Replay Journey</span>
+          <span aria-hidden="true">&#8634;</span> Replay Journey
         </button>
       </div>
     </section>
   </main>
 
-  <!-- Minimal 2px Bottom Progress Bar -->
-  <div
-    class="progress-track"
-    id="progress-track"
-    role="slider"
-    tabindex="0"
-    aria-label="Audio playback progress"
-    aria-valuemin="0"
-    aria-valuemax="100"
-    aria-valuenow="0"
-  >
+  <div class="progress-track" id="progress-track" role="slider" tabindex="0" aria-label="Playback progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
     <div class="progress-fill" id="progress-fill"></div>
   </div>
 
-  <!-- Exact Attached Song File from prompt/ -->
-  <audio
-    id="audio-player"
-    src="prompt/Ravyn Lenae - Love Me Not (Official Music Video).mp3"
-    preload="auto"
-  ></audio>
+  <audio id="audio-player" src="prompt/Ravyn Lenae - Love Me Not (Official Music Video).mp3" preload="auto"></audio>
 
-  <script defer src="js/lyrics.js"></script>
-  <script defer src="js/sprites.js"></script>
-  <script defer src="js/flowers.js"></script>
-  <script defer src="js/cursor.js"></script>
-  <script defer src="js/audio.js"></script>
-  <script defer src="js/scroll.js"></script>
-  <script defer src="js/app.js"></script>
+  <script defer src="src/utils.js"></script>
+  <script defer src="src/data/chapters.js"></script>
+  <script defer src="src/data/lyrics.js"></script>
+  <script defer src="src/scene/sprites.js"></script>
+  <script defer src="src/scene/landscape.js"></script>
+  <script defer src="src/scene/valley.js"></script>
+  <script defer src="src/engine/audio.js"></script>
+  <script defer src="src/engine/scroll.js"></script>
+  <script defer src="src/engine/cursor.js"></script>
+  <script defer src="src/main.js"></script>
 </body>
 </html>
