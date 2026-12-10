@@ -1,0 +1,13 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Vercel & local build artifacts
+.vercel
+node_modules/
+dist/
+
+# Unused reference video (keep only the song MP3 in prompt/)
+prompt/*.mp4
